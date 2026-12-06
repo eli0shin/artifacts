@@ -158,9 +158,15 @@ func TestPublishMakesNormalizedArtifactAvailableAtCanonicalRoutes(t *testing.T) 
 	if docs.Code != http.StatusOK || docs.Body.String() != "<h1>Docs</h1>" {
 		t.Fatalf("directory index response = %d %q", docs.Code, docs.Body.String())
 	}
-	wrongCase := request(t, handler, http.MethodGet, "/my-demo/case.TXT", nil)
-	if wrongCase.Code != http.StatusNotFound {
-		t.Fatalf("wrong-case path status = %d, want %d", wrongCase.Code, http.StatusNotFound)
+	for _, path := range []string{"/my-demo/case.TXT", "/my-demo/DOCS/about", "/my-demo/DOCS/about.html", "/my-demo/docs/About", "/my-demo/Docs/"} {
+		wrongCase := request(t, handler, http.MethodGet, path, nil)
+		if wrongCase.Code != http.StatusNotFound {
+			t.Fatalf("wrong-case path %s status = %d, want %d", path, wrongCase.Code, http.StatusNotFound)
+		}
+	}
+	exactCase := request(t, handler, http.MethodGet, "/my-demo/Case.TXT", nil)
+	if exactCase.Code != http.StatusOK || exactCase.Body.String() != "case-sensitive" {
+		t.Fatalf("exact-case path response = %d %q", exactCase.Code, exactCase.Body.String())
 	}
 }
 

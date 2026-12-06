@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -407,7 +408,27 @@ func fileExists(root, relative string) bool {
 		return false
 	}
 	info, err := os.Stat(filepath.Join(root, filepath.FromSlash(relative)))
-	return err == nil && info.Mode().IsRegular()
+	return err == nil && info.Mode().IsRegular() && exactCasePath(root, relative)
+}
+
+// exactCasePath reports whether every component of relative names a directory
+// entry under root with exactly that spelling. It keeps paths inside a Version
+// case-sensitive on case-insensitive filesystems such as macOS APFS.
+func exactCasePath(root, relative string) bool {
+	dir := root
+	for _, component := range strings.Split(relative, "/") {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			return false
+		}
+		if _, found := slices.BinarySearchFunc(entries, component, func(entry os.DirEntry, name string) int {
+			return strings.Compare(entry.Name(), name)
+		}); !found {
+			return false
+		}
+		dir = filepath.Join(dir, component)
+	}
+	return true
 }
 
 func safeRelativePath(value string) bool {

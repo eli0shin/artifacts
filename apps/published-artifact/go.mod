@@ -2,6 +2,8 @@ module github.com/eli0shin/artifacts/apps/published-artifact
 
 go 1.25.0
 
+toolchain go1.25.14
+
 require (
 	github.com/XSAM/otelsql v0.44.0
 	github.com/google/uuid v1.6.0

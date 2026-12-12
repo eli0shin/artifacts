@@ -104,7 +104,7 @@ func Open(ctx context.Context, databasePath, versionsRoot string) (*Store, error
 	}
 
 	dsn := (&url.URL{Scheme: "file", Path: databasePath}).String() + "?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)"
-	db, err := sql.Open("sqlite", dsn)
+	db, err := openTracedSQLite(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open catalog: %w", err)
 	}

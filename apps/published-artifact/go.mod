@@ -1,8 +1,8 @@
 module github.com/eli0shin/artifacts/apps/published-artifact
 
-go 1.25.0
+go 1.26.0
 
-toolchain go1.25.14
+toolchain go1.26.12
 
 require (
 	github.com/XSAM/otelsql v0.44.0
